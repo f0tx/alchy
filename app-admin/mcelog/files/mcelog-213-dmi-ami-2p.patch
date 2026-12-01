@@ -1,0 +1,85 @@
+--- mcelog-213.orig/memdb.c	2026-10-26 21:20:00.000000000 +0300
++++ mcelog-213/memdb.c	2026-12-02 02:52:26.151987338 +0300
+@@ -233,6 +233,23 @@
+  * triggers if needed.
+  * ch/dimm == -1: Unspecified DIMM on the channel
+  */
++/* If the DIMM number is unknown, return the only DIMM known on the channel */
++static struct memdimm *find_channel_dimm(int socketid, int channel)
++{
++	struct memdimm *md = NULL, *m2;
++	int d;
++
++	for (d = 0; d < 16; d++) {
++		m2 = get_memdimm(socketid, channel, d, 0);
++		if (m2) {
++			if (md)
++				return NULL;
++			md = m2;
++		}
++	}
++	return md;
++}
++
+ void memory_error(struct mce *m, int ch, int dimm, unsigned corr_err_cnt, 
+ 		unsigned recordlen)
+ {
+@@ -249,6 +266,11 @@
+ 
+ 	if (memdb_enabled && (ch != -1 || dimm != -1)) {
+ 		md = get_memdimm(m->socketid, ch, dimm, 1);
++		if (dimm == -1 && ch != -1) {
++			struct memdimm *fd = find_channel_dimm(m->socketid, ch);
++			if (fd)
++				md = fd;
++		}
+ 		account_memdb(&dimms, md, m, "memdb");
+ 	}
+ 
+@@ -378,10 +400,24 @@
+ }
+ 
+ static int 
+-parse_dimm_addr(char *bl, unsigned *socketid, unsigned *channel, unsigned *dimm)
++parse_dimm_addr(char *bl, char *loc, unsigned *socketid, unsigned *channel, unsigned *dimm)
+ {
++	char ch;
++	unsigned d, node, c;
++
+ 	if (!bl)
+ 		return 0;
++	/* AMI BIOS on 2P boards: Bank Locator "NODE n", Locator "DIMM_Xm" */
++	if (loc && sscanf(bl, "NODE %u", &node) == 1 &&
++	    sscanf(loc, "DIMM_%c%u", &ch, &d) == 2) {
++		c = (unsigned)(ch - 'A');
++		if (node >= 1 && c >= (node - 1) * 2 && c <= (node - 1) * 2 + 1) {
++			*channel = c;
++			*socketid = (node - 1) / 2;
++			*dimm = d - 1;
++			return 1;
++		}
++	}
+ 	if (sscanf(bl + strcspn(bl, "_"), "_Node%u_Channel%u_Dimm%u", socketid, 
+ 		   channel, dimm) == 3)
+ 		return 1;
+@@ -407,6 +443,7 @@
+ 	int i;
+ 	int missed = 0;
+ 	unsigned socketid, channel, dimm;
++	char *loc;
+ 
+ 	if (initialized)
+ 		return;
+@@ -424,8 +461,11 @@
+ 		struct dmi_memdev *d = dmi_dimms[i];
+ 		char *bl;
+ 
++		if (!d->size)
++			continue;
+ 		bl = dmi_getstring(&d->header, d->bank_locator);
+-		if (!parse_dimm_addr(bl, &socketid, &channel, &dimm)) {
++		loc = dmi_getstring(&d->header, d->device_locator);
++		if (!parse_dimm_addr(bl, loc, &socketid, &channel, &dimm)) {
+ 			missed++;
+ 			continue;
+ 		}
