@@ -3,11 +3,9 @@
 
 EAPI=8
 
-inherit golang-build git-r3
-
 DESCRIPTION="Nginx Exporter for Prometheus"
 HOMEPAGE="https://github.com/prometheus/nginx_exporter"
-EGIT_REPO_URI="https://github.com/prometheus/nginx_exporter.git"
+SRC_URI="https://github.com/prometheus/nginx_exporter/archive/refs/tags/v${PV}.tar.gz"
 
 LICENSE="Apache-2.0"
 SLOT="0"
@@ -18,7 +16,8 @@ DEPEND=""
 RDEPEND=""
 
 src_compile() {
-    golang_build
+    cd "${S}" || die
+    go build -o nginx_exporter . || die "go build failed"
 }
 
 src_install() {
