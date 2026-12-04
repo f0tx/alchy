@@ -4,8 +4,8 @@
 EAPI=8
 
 DESCRIPTION="Nginx Exporter for Prometheus"
-HOMEPAGE="https://github.com/prometheus/nginx_exporter"
-SRC_URI="https://github.com/prometheus/nginx_exporter/archive/refs/tags/v${PV}.tar.gz"
+HOMEPAGE="https://github.com/nginxinc/nginx-prometheus-exporter"
+SRC_URI="https://github.com/nginxinc/nginx-prometheus-exporter/archive/refs/tags/v${PV}.tar.gz"
 
 LICENSE="Apache-2.0"
 SLOT="0"
@@ -17,11 +17,11 @@ RDEPEND=""
 
 src_compile() {
     cd "${S}" || die
-    go build -o nginx_exporter . || die "go build failed"
+    go build -o nginx-prometheus-exporter . || die "go build failed"
 }
 
 src_install() {
-    dobin nginx_exporter
+    dobin nginx-prometheus-exporter
 
     newinitd "${FILESDIR}/nginx_exporter.initd" nginx_exporter
     newconfd "${FILESDIR}/nginx_exporter.confd" nginx_exporter
