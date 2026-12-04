@@ -14,14 +14,8 @@ SLOT="0"
 KEYWORDS="~amd64"
 IUSE=""
 
-DEPEND="
-    acct-group/nginx_exporter
-    acct-user/nginx_exporter
-"
-RDEPEND="
-    acct-group/nginx_exporter
-    acct-user/nginx_exporter
-"
+DEPEND=""
+RDEPEND=""
 
 src_unpack() {
     default
