@@ -3,11 +3,11 @@
 
 EAPI=8
 
-inherit systemd
+inherit golang-build git-r3
 
 DESCRIPTION="Nginx Exporter for Prometheus"
 HOMEPAGE="https://github.com/prometheus/nginx_exporter"
-SRC_URI="https://github.com/prometheus/nginx_exporter/releases/download/v${PV}/nginx_exporter-${PV}.linux-amd64.tar.gz"
+EGIT_REPO_URI="https://github.com/prometheus/nginx_exporter.git"
 
 LICENSE="Apache-2.0"
 SLOT="0"
@@ -17,16 +17,15 @@ IUSE=""
 DEPEND=""
 RDEPEND=""
 
-src_unpack() {
-    default
+src_compile() {
+    golang_build
 }
 
 src_install() {
-    dobin "${S}/nginx_exporter"
+    dobin nginx_exporter
 
     newinitd "${FILESDIR}/nginx_exporter.initd" nginx_exporter
     newconfd "${FILESDIR}/nginx_exporter.confd" nginx_exporter
-
     systemd_newunit "${FILESDIR}/nginx_exporter.service" nginx_exporter.service
 }
 
