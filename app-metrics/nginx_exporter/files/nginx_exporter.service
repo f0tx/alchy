@@ -1,0 +1,14 @@
+[Unit]
+Description=Nginx Exporter for Prometheus
+After=network.target
+
+[Service]
+Type=simple
+User=nginx_exporter
+Group=nginx_exporter
+ExecStart=/usr/sbin/nginx_exporter --nginx.scrape-uri=http://localhost:80/stub_status
+Restart=always
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+# /etc/conf.d/nginx_exporter
+# Configuration for nginx_exporter OpenRC service
+
+# Address of the nginx stub_status endpoint
+# Default: http://localhost:80/stub_status
+NGINX_EXPORTER_ARGS="--nginx.scrape-uri=http://localhost:80/stub_status"
+
+# Additional flags (see nginx_exporter --help)
+#NGINX_EXPORTER_ARGS="${NGINX_EXPORTER_ARGS} --nginx.ignore-connection-metrics"
+#NGINX_EXPORTER_ARGS="${NGINX_EXPORTER_ARGS} --prometheus.collector.diamond"

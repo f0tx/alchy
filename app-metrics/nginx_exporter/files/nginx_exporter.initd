@@ -1,0 +1,23 @@
+#!/sbin/openrc-run
+# Copyright 1999-2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+description="Nginx Exporter for Prometheus"
+description_ru="Экспортер метрик Nginx для Prometheus"
+
+depend() {
+    need net
+    after firewall
+}
+
+start_pre() {
+    checkpath -d -m 0755 -o nginx_exporter:nginx_exporter /var/log/nginx_exporter
+    checkpath -d -m 0755 -o nginx_exporter:nginx_exporter /var/lib/nginx_exporter
+}
+
+command=/usr/sbin/nginx_exporter
+command_args="${NGINX_EXPORTER_ARGS}"
+command_background=yes
+pidfile=/var/run/${RC_SVCNAME}.pid
+error_log=/var/log/nginx_exporter/${RC_SVCNAME}.log
+output_log=/var/log/nginx_exporter/${RC_SVCNAME}.log
